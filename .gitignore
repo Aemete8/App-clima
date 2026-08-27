@@ -1,0 +1,39 @@
+# ─── Variables de entorno ─────────────────────────────────────
+# Si en algún momento mueves la API key a un .env, este archivo
+# la mantiene fuera del repositorio.
+.env
+.env.local
+.env.*.local
+
+# ─── Sistema operativo ────────────────────────────────────────
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# ─── Editores e IDEs ──────────────────────────────────────────
+# VS Code
+.vscode/
+!.vscode/extensions.json   # Este sí se puede compartir: recomienda extensiones al equipo
+
+# JetBrains (WebStorm, etc.)
+.idea/
+
+# Vim / Neovim
+*.swp
+*.swo
+
+# ─── Logs ─────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+
+# ─── Dependencias (por si en el futuro agregas npm) ───────────
+node_modules/

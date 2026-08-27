@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="Consulta el clima actual de cualquier ciudad del mundo."
+        />
+        <title>Clima · Weather App</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+
+        <link rel="stylesheet" href="./css/styles.css" />
+    </head>
+
+    <body>
+        <!-- ═══════════════════════════════════════════════════════
+        BLOQUE: app-header
+        Sticky. Contiene brand, form de búsqueda y toggle.
+        ═══════════════════════════════════════════════════════ -->
+        <header class="app-header">
+            <div class="app-header__inner">
+                <!-- Brand -->
+                <p class="app-header__brand">
+                    <span class="app-header__brand-icon" aria-hidden="true"
+                        >☁</span
+                    >
+                    Clima
+                </p>
+
+                <!-- BLOQUE: search
+                Usamos <form> con role="search" para semántica correcta.
+                    novalidate desactiva la validación nativa del browser;
+                    nosotros la haremos en JS con control total del UX. -->
+                <form
+                    class="search"
+                    role="search"
+                    id="search-form"
+                    aria-label="Buscar ciudad"
+                    novalidate
+                >
+                <!-- El <label> existe pero está oculto visualmente.
+                El placeholder NO reemplaza al label: desaparece al escribir
+                y los screen readers no lo leen de forma confiable. -->
+                    <label for="city-input" class="sr-only"
+                        >Nombre de la ciudad</label
+                    >
+
+                    <div class="search__wrapper">
+                        <!-- Ícono de lupa: aria-hidden porque es decorativo,
+                        el label del input ya describe la función -->
+                        <span class="search__icon" aria-hidden="true">
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                focusable="false"
+                            >
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line
+                                    x1="21"
+                                    y1="21"
+                                    x2="16.65"
+                                    y2="16.65"
+                                ></line>
+                            </svg>
+                        </span>
+
+                        <input
+                            type="search"
+                            id="city-input"
+                            name="city"
+                            class="search__input"
+                            placeholder="Ej: Bogotá, Buenos Aires..."
+                            autocomplete="off"
+                            autocorrect="off"
+                            spellcheck="false"
+                            aria-required="true"
+                        />
+                    </div>
+
+                    <button type="submit" class="search__btn">Buscar</button>
+                </form>
+
+                <!-- BLOQUE: unit-toggle
+                role="group" agrupa los botones semánticamente.
+                aria-pressed indica el estado activo a screen readers.
+                El JS alterna aria-pressed y la clase --active. -->
+                <div
+                    class="unit-toggle"
+                    role="group"
+                    aria-label="Unidad de temperatura"
+                >
+                    <button
+                        id="btn-celsius"
+                        class="unit-toggle__btn unit-toggle__btn--active"
+                        aria-pressed="true"
+                        data-unit="celsius"
+                    >
+                        °C
+                    </button>
+                    <button
+                        id="btn-fahrenheit"
+                        class="unit-toggle__btn"
+                        aria-pressed="false"
+                        data-unit="fahrenheit"
+                    >
+                        °F
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ═══════════════════════════════════════════════════════
+        BLOQUE: app-main
+        El JS muestra/oculta cada .weather-state con .hidden
+        ═══════════════════════════════════════════════════════ -->
+        <main class="app-main" id="app-main">
+            <!-- ── Estado 1: inicial ── -->
+            <section
+                class="weather-state weather-state--initial"
+                id="state-initial"
+                aria-label="Pantalla inicial"
+            >
+                <div class="welcome">
+                    <div class="welcome__body">
+                        <p class="welcome__icon" aria-hidden="true">🌤</p>
+                        <h1 class="welcome__title">¿Cómo está el clima hoy?</h1>
+                        <p class="welcome__subtitle">
+                            Escribe el nombre de cualquier ciudad para ver las
+                            condiciones actuales.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── Estado 2: cargando ──
+            aria-live="polite" → el screen reader anuncia este contenido
+            cuando aparece, sin interrumpir lo que estaba diciendo. -->
+            <section
+                class="weather-state weather-state--loading hidden"
+                id="state-loading"
+                aria-live="polite"
+                aria-label="Cargando"
+            >
+                <div class="loader">
+                    <div class="loader__spinner" role="status">
+                        <span class="sr-only">Cargando clima...</span>
+                    </div>
+                    <p class="loader__text">Consultando el clima...</p>
+                </div>
+            </section>
+
+            <!-- ── Estado 3: resultados ──
+            aria-live="polite" → anuncia los resultados al aparecer -->
+            <section
+                class="weather-state weather-state--results hidden"
+                id="state-results"
+                aria-live="polite"
+                aria-label="Resultados del clima"
+            >
+                <!-- BLOQUE: weather-card (tarjeta principal) -->
+                <article class="weather-card" id="card-main">
+                    <header class="weather-card__header">
+                        <!-- Ciudad y país — el JS escribe aquí -->
+                        <h2 class="weather-card__location" id="city-name">
+                            --
+                        </h2>
+
+                        <!-- Condición: ícono + descripción en texto -->
+                        <div class="weather-card__condition">
+                            <!--
+                            El JS construye la URL del ícono:
+                            https://openweathermap.org/img/wn/{icon}@2x.png
+                            y también escribe el alt con la descripción.
+                            -->
+                            <img
+                                class="weather-card__icon"
+                                id="weather-icon"
+                                src=""
+                                alt=""
+                                width="64"
+                                height="64"
+                            />
+                            <p
+                                class="weather-card__description"
+                                id="condition-text"
+                            >
+                                --
+                            </p>
+                        </div>
+                    </header>
+
+                    <div class="weather-card__body">
+                        <!-- Temperatura: la firma visual del diseño -->
+                        <div class="weather-card__temperature">
+                            <span
+                                class="weather-card__temp-value"
+                                id="temp-value"
+                                >--</span
+                            >
+                            <span
+                                class="weather-card__temp-unit"
+                                id="temp-unit"
+                                aria-label="grados Celsius"
+                                >°C</span
+                            >
+                        </div>
+
+                        <!-- Sensación térmica -->
+                        <p class="weather-card__feels-like">
+                            Sensación térmica:
+                            <strong>
+                                <span id="feels-like-value">--</span
+                                ><span class="weather-card__feels-unit"
+                                    >°C</span
+                                >
+                            </strong>
+                        </p>
+                    </div>
+                </article>
+
+                <!-- BLOQUE: stats-grid + stat-card (cards secundarias)
+                role="list" + role="listitem" porque el grid
+                es semánticamente una lista de datos relacionados. -->
+                <div
+                    class="stats-grid"
+                    role="list"
+                    aria-label="Detalles del clima"
+                >
+                    <!-- Humedad -->
+                    <article class="stat-card" role="listitem">
+                        <div class="stat-card__icon" aria-hidden="true">💧</div>
+                        <dl class="stat-card__data">
+                            <dt class="stat-card__label">Humedad</dt>
+                            <dd class="stat-card__value" id="humidity">--%</dd>
+                        </dl>
+                    </article>
+
+                    <!-- Viento -->
+                    <article class="stat-card" role="listitem">
+                        <div class="stat-card__icon" aria-hidden="true">💨</div>
+                        <dl class="stat-card__data">
+                            <dt class="stat-card__label">Viento</dt>
+                            <dd class="stat-card__value" id="wind-speed">
+                                -- km/h
+                            </dd>
+                        </dl>
+                    </article>
+
+                    <!-- Visibilidad -->
+                    <article class="stat-card" role="listitem">
+                        <div class="stat-card__icon" aria-hidden="true">👁</div>
+                        <dl class="stat-card__data">
+                            <dt class="stat-card__label">Visibilidad</dt>
+                            <dd class="stat-card__value" id="visibility">
+                                -- km
+                            </dd>
+                        </dl>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ── Estado 4: error ──
+            aria-live="assertive" → anuncia inmediatamente, interrumpiendo.
+            Apropiado para errores que el usuario debe saber ya. -->
+            <section
+                class="weather-state weather-state--error hidden"
+                id="state-error"
+                aria-live="assertive"
+                aria-label="Error"
+            >
+                <div class="weather-error">
+                    <div class="weather-error__body">
+                        <p class="weather-error__icon" aria-hidden="true">🌫</p>
+                        <!-- El JS escribe el mensaje específico según el tipo de error -->
+                        <p class="weather-error__message" id="error-message">
+                            Algo salió mal.
+                        </p>
+                        <p class="weather-error__hint" id="error-hint">
+                            Intenta con otro nombre de ciudad.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ═══════════════════════════════════════════════════════
+        BLOQUE: app-footer
+        ═══════════════════════════════════════════════════════ -->
+        <footer class="app-footer">
+            <p>
+                Datos por
+                <a
+                    href="https://openweathermap.org/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >OpenWeatherMap</a
+                >
+            </p>
+        </footer>
+
+        <!-- El script al final del body: el DOM ya existe cuando carga -->
+        <script src="./js/app.js"></script>
+    </body>
+</html>
