@@ -1,6 +1,8 @@
 # 🌤 Clima — Weather App
 
-App del clima que muestra las condiciones actuales de cualquier ciudad del mundo. Construida con HTML semántico, CSS (BEM + mobile-first) y JavaScript vanilla.
+App del clima que muestra las condiciones actuales de cualquier ciudad del mundo. Construida con HTML semántico, CSS (BEM + mobile-first) y JavaScript vanilla sin dependencias.
+
+**[Ver demo en vivo](https://aemete8.github.io/App-clima/)** · **[Ver código](https://github.com/Aemete8/App-clima)**
 
 ---
 
@@ -29,11 +31,12 @@ App del clima que muestra las condiciones actuales de cualquier ciudad del mundo
 - Condición climática con ícono representativo
 - Humedad, velocidad del viento y visibilidad
 - Toggle entre Celsius y Fahrenheit (conversión en frontend, sin nuevo fetch)
-- Última ciudad buscada guardada en `localStorage`
-- Tema de color adaptativo según la condición climática
-- Manejo de errores: ciudad no encontrada, input vacío, error de red
+- Última ciudad buscada guardada en `localStorage` — carga automáticamente al volver
+- Tema de color adaptativo según la condición climática (lluvia, sol, nubes, nieve, niebla)
+- Cuatro estados visuales: bienvenida, carga, resultados y error
+- Manejo de errores: ciudad no encontrada, input vacío, error de red, API key inválida
 - Diseño responsive (mobile-first)
-- Accesible: navegación por teclado, `aria-live`, `aria-pressed`, motion reducido
+- Accesible: navegación por teclado, `aria-live`, `aria-pressed`, `prefers-reduced-motion`
 
 ---
 
@@ -45,31 +48,32 @@ App del clima que muestra las condiciones actuales de cualquier ciudad del mundo
 | Estilos | CSS3 — BEM + Custom Properties + Mobile-first |
 | Lógica | JavaScript vanilla (ES2020+) |
 | Datos | [OpenWeatherMap API](https://openweathermap.org/api) |
-| Fuente | [Inter](https://fonts.google.com/specimen/Inter) (Google Fonts) |
+| Fuente | [Inter](https://fonts.google.com/specimen/Inter) — Google Fonts |
+| Deploy | GitHub Pages |
 
 ---
 
-## Cómo correrlo localmente
+## Correrlo localmente
 
 ### 1. Clona el repositorio
 
 ```bash
-git clone https://github.com/tu-usuario/weather-app.git
-cd weather-app
+git clone https://github.com/Aemete8/App-clima.git
+cd App-clima
 ```
 
 ### 2. Obtén tu API key de OpenWeatherMap
 
 1. Crea una cuenta gratuita en [openweathermap.org](https://openweathermap.org/appid)
 2. Ve a **API keys** en tu perfil
-3. Copia la key generada por defecto (o crea una nueva)
-4. Espera entre 10 y 60 minutos para que la key se active — es normal
+3. Copia la key generada por defecto
+4. Espera entre 10 y 60 minutos para que se active — es normal
 
-> La cuenta gratuita incluye 60 llamadas/minuto al endpoint de clima actual, más que suficiente para este proyecto.
+> La cuenta gratuita incluye 60 llamadas/minuto al endpoint de clima actual.
 
 ### 3. Agrega tu API key
 
-Abre `app.js` y reemplaza el placeholder en la primera línea:
+Abre `js/app.js` y reemplaza el placeholder en la primera línea:
 
 ```js
 // ⚠️ Reemplaza con tu propia API key de OpenWeatherMap
@@ -78,72 +82,76 @@ const API_KEY = 'TU_API_KEY_AQUÍ';
 
 ### 4. Abre el proyecto
 
-Como es un proyecto de archivos estáticos, puedes abrirlo directamente en el browser:
-
 ```bash
-# Opción A: abrir el archivo directamente
-open index.html
+# Opción A: extensión Live Server de VS Code → clic en "Go Live"
 
-# Opción B (recomendada): servidor local con VS Code
-# Instala la extensión "Live Server" y haz clic en "Go Live"
-
-# Opción C: servidor local con Node
+# Opción B: servidor local con Node
 npx serve .
 ```
 
-> **¿Por qué un servidor local?** `fetch` tiene restricciones cuando el archivo se abre con `file://`. Un servidor local evita posibles problemas de CORS.
+> Usar un servidor local evita posibles restricciones de CORS al abrir el archivo directamente con `file://`.
 
 ---
 
 ## Estructura del proyecto
 
 ```
-weather-app/
-├── index.html       # Estructura semántica y estados del DOM
-├── styles.css       # Estilos BEM, mobile-first, temas de clima
-├── app.js           # Lógica de la app (fetch, estado, DOM)
-├── JS-GUIDE.md      # Guía de desarrollo del JavaScript
+App-clima/
+├── index.html        # Estructura semántica y cuatro estados del DOM
+├── css/
+│   └── styles.css    # Estilos BEM, mobile-first, temas de clima
+├── js/
+│   └── app.js        # Lógica: fetch, estado, DOM, localStorage
+├── JS-GUIDE.md       # Guía de desarrollo del JavaScript (paso a paso)
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
-## Seguridad de la API key
+## Arquitectura del JS
 
-> ⚠️ **La API key queda visible en el código del cliente** — esto es inevitable en proyectos de frontend puro sin backend.
+El código está organizado en capas con responsabilidades claras:
 
-Para un proyecto personal o de portfolio, las medidas razonables son:
-
-- **No subas tu key a GitHub** (está en el código, no en `.env`, así que depende de ti)
-- **Limita la key en OWM:** en tu panel de OpenWeatherMap puedes restringir el uso por dominio
-- Si en el futuro agregas un backend, mueve las llamadas a la API al servidor y elimina la key del cliente
+| Función | Responsabilidad |
+|---------|----------------|
+| `fetchWeather(city)` | Llamada a la API y manejo de errores HTTP |
+| `renderData(data)` | Actualiza el DOM con los datos del clima |
+| `updateState(data)` | Guarda las temperaturas en el estado global |
+| `renderTemperature()` | Convierte y muestra la temperatura según la unidad activa |
+| `applyTheme(id)` | Cambia el tema de color según la condición climática |
+| `setUnit(unit)` | Alterna entre °C y °F sin nuevo fetch |
+| `showState(estado)` | Controla qué estado visual es visible |
+| `init()` | Registra listeners y decide el estado inicial |
 
 ---
 
 ## Notas de la API
 
-El endpoint usado es el de clima actual:
+Endpoint utilizado:
 
 ```
-GET https://api.openweathermap.org/data/2.5/weather
-  ?q={ciudad}
-  &appid={API_KEY}
-  &units=metric
-  &lang=es
+GET https://api.openweathermap.org/data/2.5/weather?q={ciudad}&appid={key}&units=metric&lang=es
 ```
-
-Parámetros:
-- `units=metric` — temperaturas en °C, viento en m/s
-- `lang=es` — descripciones del clima en español
 
 Conversiones aplicadas en el frontend:
-- Viento: `m/s × 3.6 = km/h`
-- Visibilidad: `metros ÷ 1000 = km`
-- Fahrenheit: `(°C × 9/5) + 32`
+
+| Dato | Unidad API | Conversión | Unidad mostrada |
+|------|-----------|------------|-----------------|
+| Viento | m/s | × 3.6 | km/h |
+| Visibilidad | metros | ÷ 1000 | km |
+| Temperatura | °C | (°C × 9/5) + 32 | °F (opcional) |
+
+---
+
+## Seguridad de la API key
+
+> ⚠️ En proyectos de frontend puro, la API key es visible en el código del cliente. No hay forma de ocultarla sin un backend.
+
+Para uso en portfolio esto es aceptable. Si en el futuro se agrega un backend, las llamadas a la API deberían moverse al servidor.
 
 ---
 
 ## Autor
 
-Hecho como proyecto de práctica de desarrollo frontend.
+**Aemete** · [GitHub](https://github.com/Aemete8)
