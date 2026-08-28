@@ -19,7 +19,7 @@
         <link rel="stylesheet" href="./css/styles.css" />
     </head>
 
-    <body>
+    <body id="body">
         <!-- ═══════════════════════════════════════════════════════
         BLOQUE: app-header
         Sticky. Contiene brand, form de búsqueda y toggle.
@@ -45,7 +45,7 @@
                     aria-label="Buscar ciudad"
                     novalidate
                 >
-                <!-- El <label> existe pero está oculto visualmente.
+                    <!-- El <label> existe pero está oculto visualmente.
                 El placeholder NO reemplaza al label: desaparece al escribir
                 y los screen readers no lo leen de forma confiable. -->
                     <label for="city-input" class="sr-only"
@@ -105,7 +105,7 @@
                 >
                     <button
                         id="btn-celsius"
-                        class="unit-toggle__btn unit-toggle__btn--active"
+                        class="unit-toggle__btn"
                         aria-pressed="true"
                         data-unit="celsius"
                     >
@@ -223,8 +223,10 @@
                         <p class="weather-card__feels-like">
                             Sensación térmica:
                             <strong>
-                                <span id="feels-like-value">--</span
-                                ><span class="weather-card__feels-unit"
+                                <span id="feels-like-value">--</span>
+                                <span
+                                    class="weather-card__feels-unit"
+                                    id="feels-like-unit"
                                     >°C</span
                                 >
                             </strong>

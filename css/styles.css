@@ -137,7 +137,7 @@ body {
     line-height: 1.5;
     color: var(--color-text-primary);
     background-color: var(--color-bg);
-    
+
     /* min-height: 100dvh (dynamic viewport height) en lugar de vh
     evita el salto de 100px que causa la barra de navegación
     en Safari iOS cuando usa vh. */
@@ -250,7 +250,6 @@ Las utilidades proliferan y se vuelven un segundo framework.
     letter-spacing: -0.02em;
     color: var(--color-accent);
     display: flex;
-    align-items: center;
     gap: var(--space-xs);
     white-space: nowrap;
     /* flex: 1 para que empuje el toggle al extremo derecho en móvil */
@@ -826,6 +825,7 @@ Las utilidades proliferan y se vuelven un segundo framework.
     display: flex;
     flex-direction: row;
     align-items: center;
+    justify-content: center;
     gap: var(--space-md);
     padding: var(--space-md) var(--space-lg);
 }

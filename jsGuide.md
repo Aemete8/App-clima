@@ -53,9 +53,14 @@ Usuario abre la app
 
 ---
 
+
+
 ## Paso 1 — Configuración inicial
 
+
+
 ### Qué hacer
+
 Al inicio del archivo van tres bloques de código antes de cualquier función:
 
 **1a. La API key** (variable suelta, bien comentada)  
@@ -63,11 +68,13 @@ Al inicio del archivo van tres bloques de código antes de cualquier función:
 **1c. El estado de la app** — un objeto que guarda los datos del clima actual y la unidad seleccionada
 
 ### Por qué importa
+
 Si esparces `document.getElementById(...)` por todo el archivo, cuando el HTML cambie tendrás que buscar en 20 lugares. Centralizar los selectores al inicio es mantenimiento fácil.
 
 El objeto de estado es clave: es la "fuente de verdad" de tu app. En lugar de leer el DOM para saber la temperatura actual, la lees del estado.
 
 ### Qué debes tener al terminar este paso
+
 ```js
 const API_KEY = '...';
 
@@ -111,17 +118,27 @@ const state = {
 
 ---
 
+
+
 ## Paso 2 — La función `mostrarEstado(estado)`
 
+
+
 ### Qué hacer
+
 Una función que recibe un string (`'initial'`, `'loading'`, `'results'`, `'error'`) y:
+
 1. Oculta **todos** los estados (añade `.hidden`)
 2. Muestra solo el que corresponde (quita `.hidden`)
 
+
+
 ### Por qué importa
+
 Esta función es el "interruptor de visibilidad" de toda la app. Si no la centralizas, terminas con `.hidden` esparcido por todo el código y es muy fácil que un estado quede visible cuando no debería.
 
 ### Pista de implementación
+
 Puedes guardar los nodos en un objeto donde la clave sea el nombre del estado:
 
 ```js
@@ -139,15 +156,24 @@ Así puedes iterar sobre todos para ocultarlos, y luego mostrar solo el correcto
 
 ---
 
+
+
 ## Paso 3 — La función `fetchClima(ciudad)`
 
+
+
 ### Qué hacer
+
 Una función `async` que:
+
 1. Llama al endpoint de OWM con `fetch`
 2. Si la respuesta no es ok, lanza un error con un mensaje según el status code
 3. Si es ok, parsea el JSON y retorna los datos
 
+
+
 ### El endpoint
+
 ```
 https://api.openweathermap.org/data/2.5/weather
   ?q={ciudad}
@@ -157,29 +183,40 @@ https://api.openweathermap.org/data/2.5/weather
 ```
 
 Parámetros importantes:
+
 - `units=metric` → la API te devuelve temperaturas en °C directamente. Así el estado siempre guarda °C y tú haces la conversión en el frontend.
 - `lang=es` → la descripción del clima viene en español.
 
+
+
 ### Errores que debes manejar distinto
 
-| Status code | Significado | Mensaje al usuario |
-|-------------|-------------|-------------------|
-| `404` | Ciudad no encontrada | "Ciudad no encontrada" |
-| `401` | API key inválida | "Error de configuración" |
+
+| Status code    | Significado           | Mensaje al usuario                      |
+| -------------- | --------------------- | --------------------------------------- |
+| `404`          | Ciudad no encontrada  | "Ciudad no encontrada"                  |
+| `401`          | API key inválida      | "Error de configuración"                |
 | Cualquier otro | Problema del servidor | "Error del servidor, intenta más tarde" |
-| Sin respuesta | Error de red | "Sin conexión a internet" |
+| Sin respuesta  | Error de red          | "Sin conexión a internet"               |
+
 
 > 💡 **Pregunta clave:** `fetch` no lanza un error cuando el servidor responde con 404. Solo lanza un error si hay un fallo de red. ¿Cómo distingues un 404 de un 200?  
 > Pista: revisa la propiedad `response.ok` y `response.status`.
 
 ---
 
+
+
 ## Paso 4 — La función `renderizarResultados(data)`
 
+
+
 ### Qué hacer
+
 Recibe el objeto JSON que devolvió la API y actualiza el DOM con todos los datos.
 
 ### Estructura del objeto que devuelve OWM
+
 Solo las partes que te interesan:
 
 ```js
@@ -204,7 +241,10 @@ data = {
 }
 ```
 
+
+
 ### Conversiones que debes hacer en el frontend
+
 - **Viento:** la API da `m/s`. Multiplica por `3.6` para obtener `km/h`.
 - **Visibilidad:** la API da metros. Divide entre `1000` para obtener `km`. Redondea a 1 decimal.
 - **Temperatura:** guarda el valor crudo en `state.tempCelsius` y llama a `renderizarTemperatura()` (Paso 5) para mostrarla según la unidad activa.
@@ -214,12 +254,18 @@ data = {
 
 ---
 
+
+
 ## Paso 5 — La función `renderizarTemperatura()`
 
+
+
 ### Qué hacer
+
 Lee `state.tempCelsius`, `state.feelsLikeCelsius` y `state.unit`, y actualiza **solo** los elementos de temperatura en el DOM.
 
 ### La conversión
+
 ```
 °F = (°C × 9/5) + 32
 ```
@@ -227,6 +273,7 @@ Lee `state.tempCelsius`, `state.feelsLikeCelsius` y `state.unit`, y actualiza **
 Redondea a un decimal con `Math.round()` o `toFixed(1)`. Sin decimales se ve más limpio: `Math.round(temp)`.
 
 ### Los elementos del DOM a actualizar
+
 - `dom.tempValue` → el número grande
 - `dom.tempUnit` → el texto `°C` o `°F`  
 - `dom.feelsLike` → el número de sensación
@@ -236,12 +283,18 @@ Redondea a un decimal con `Math.round()` o `toFixed(1)`. Sin decimales se ve má
 
 ---
 
+
+
 ## Paso 6 — La función `aplicarTema(weatherId)`
 
+
+
 ### Qué hacer
+
 Recibe el `id` numérico del clima (`data.weather[0].id`) y aplica una clase en el `<body>`.
 
 ### Mapa de IDs a clases
+
 ```js
 // Los rangos de códigos OWM:
 // 2xx → tormenta
@@ -260,7 +313,10 @@ if (id === 800)             → 'theme--clear'
 if (id > 800)               → 'theme--clouds'
 ```
 
+
+
 ### El truco de limpiar antes de aplicar
+
 Antes de añadir la nueva clase, debes quitar la que hubiera antes. Si no lo haces, el `<body>` acumula clases de temas anteriores.
 
 ```js
@@ -275,35 +331,53 @@ body.className = body.className
 
 ---
 
+
+
 ## Paso 7 — localStorage
 
+
+
 ### Qué hacer
+
 Dos funciones pequeñas:
 
-**`guardarUltimaCiudad(ciudad)`** → guarda el string en localStorage  
-**`cargarUltimaCiudad()`** → lo recupera (o retorna `null` si no hay nada)
+`guardarUltimaCiudad(ciudad)` → guarda el string en localStorage  
+`cargarUltimaCiudad()` → lo recupera (o retorna `null` si no hay nada)
 
 ### Cuándo llamarlas
+
 - Guardar: justo **después** de que el fetch fue exitoso
 - Cargar: al inicio de la app, antes de mostrar cualquier estado
 
+
+
 ### La clave de localStorage
+
 Usa una clave descriptiva, por ejemplo `'weather_last_city'`.
 
 > 💡 **Pregunta clave:** `localStorage.getItem()` retorna `null` si la clave no existe. ¿Cómo manejas ese caso al inicio para no hacer un fetch con `null` como ciudad?
 
 ---
 
+
+
 ## Paso 8 — El event listener del formulario
 
+
+
 ### Qué hacer
+
 Escuchar el evento `submit` del formulario. Dentro:
+
 1. Prevenir el comportamiento por defecto (recarga de página)
 2. Leer y limpiar el valor del input (`.trim()`)
 3. Validar que no esté vacío → si está vacío, muestra un aviso
 4. Si tiene valor: mostrar loading, hacer fetch, renderizar o mostrar error
 
+
+
 ### El flujo completo dentro del listener
+
 ```
 submit
   │
@@ -337,26 +411,41 @@ ciudad = input.value.trim()
 
 ---
 
+
+
 ## Paso 9 — El toggle °C / °F
 
+
+
 ### Qué hacer
+
 Escuchar clicks en ambos botones del toggle. Al hacer click:
+
 1. Actualizar `state.unit`
 2. Actualizar `aria-pressed` en ambos botones
 3. Actualizar la clase `--active` en ambos botones
 4. Llamar a `renderizarTemperatura()` — sin fetch nuevo
 
+
+
 ### Lo que NO debes hacer
+
 Hacer un nuevo `fetch`. Todos los datos ya están en `state`. Solo conviertes y actualizas el DOM.
 
 > 💡 **Pregunta clave:** ¿Por qué actualizar `aria-pressed` además de la clase CSS? ¿Qué usuario lo necesita?
 
 ---
 
+
+
 ## Paso 10 — Inicialización
 
+
+
 ### Qué hacer
+
 Al final del archivo, una función `init()` que se ejecuta inmediatamente:
+
 1. Registra todos los event listeners
 2. Intenta cargar la última ciudad de localStorage
 3. Si existe, llama a `buscarCiudad(ciudad)` automáticamente
@@ -373,6 +462,8 @@ init();
 ```
 
 ---
+
+
 
 ## Orden de desarrollo recomendado
 
@@ -393,9 +484,12 @@ Desarrolla en este orden. Cada paso es testeable por sí solo.
 
 ---
 
+
+
 ## Herramientas de desarrollo que te van a salvar
 
 **Para ver la respuesta completa de la API:**
+
 ```js
 // En fetchClima(), antes de retornar:
 console.log(JSON.stringify(data, null, 2));
@@ -409,19 +503,22 @@ En DevTools → Application → Local Storage → `localhost`
 
 **Para testear el toggle sin hacer fetch:**
 En la consola del browser después de buscar una ciudad:
+
 ```js
 state.tempCelsius = 25;  // si exportas state al scope global
 ```
 
 ---
 
+
+
 ## Errores comunes que vas a cometer (y está bien)
 
-1. **Olvidar `await`** en el fetch → obtienes una Promise, no los datos
-2. **Modificar `state.tempCelsius`** en la conversión → pierdes el valor original
-3. **No hacer `.trim()`** al input → `"  "` pasa la validación como ciudad válida
+1. **Olvidar** `await` en el fetch → obtienes una Promise, no los datos
+2. **Modificar** `state.tempCelsius` en la conversión → pierdes el valor original
+3. **No hacer** `.trim()` al input → `"  "` pasa la validación como ciudad válida
 4. **No limpiar la clase del tema anterior** → el body acumula clases
-5. **Confundir `response.json()` con los datos** → `json()` también es una Promise
+5. **Confundir** `response.json()` **con los datos** → `json()` también es una Promise
 
 ---
 
