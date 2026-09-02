@@ -3,7 +3,7 @@
  * Consulta el clima actual de cualquier ciudad usando la API de OpenWeatherMap.
  * Gestiona cuatro estados visuales: inicial, carga, resultados y error.
  *
- * @author Tu nombre
+ * @author Aemete
  * @version 1.0.0
  */
 
